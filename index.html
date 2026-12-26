@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tradicional Pizzaria: escolha o sabor e veja a pizza nascer</title>
+  <meta name="description" content="Pizzas e esfihas da Tradicional, em Santa Cruz das Palmeiras. Escolha um sabor e veja a pizza ser montada em 3D, ingrediente por ingrediente. Depois é só pedir.">
+  <meta name="theme-color" content="#0d0806">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Tradicional Pizzaria">
+  <meta property="og:description" content="Escolha um sabor e veja a pizza ser montada em 3D, ingrediente por ingrediente.">
+  <link rel="icon" href="%BASE_URL%icone.png">
+  <link rel="apple-touch-icon" href="%BASE_URL%icone.png">
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body data-clima="laranja">
+  <a class="pular" href="#sabores">Ir para os sabores</a>
+  <div class="nebulosa" aria-hidden="true"></div>
+  <canvas id="palco" aria-hidden="true"></canvas>
+
+  <header class="topo">
+    <a class="topo-marca" href="#inicio" aria-label="Tradicional Pizzaria, início"><img src="%BASE_URL%logo.webp" alt="" width="64" height="64"></a>
+    <nav aria-label="Seções">
+      <a href="#sabores">Sabores</a>
+      <a href="#loja">A pizzaria</a>
+    </nav>
+    <a class="botao botao-pedir" data-pedir>Pedir online</a>
+  </header>
+
+  <main>
+    <section class="abertura" id="inicio">
+      <div class="vaga vaga-abertura" id="vagaAbertura"></div>
+      <div class="abertura-texto">
+        <h1>Seu próximo destino é o sabor</h1>
+        <p>Escolha entre <span id="totais">pizzas e esfihas</span> e veja cada uma ser montada na sua frente, um ingrediente de cada vez.</p>
+        <div class="acoes">
+          <a class="botao botao-pedir" href="#sabores">Escolher um sabor</a>
+          <a class="botao botao-vazado" data-pedir>Ir direto para o pedido</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="montador" id="sabores" aria-label="Monte e gire os sabores">
+      <div class="escolha" id="escolha">
+        <div class="escolha-topo">
+          <strong>Sabores</strong>
+          <button type="button" class="redondo" id="fecharLista" aria-label="Fechar lista de sabores"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="abas">
+          <div class="alternador" role="group" aria-label="Pizza ou esfiha">
+            <button type="button" data-tipo="pizza" aria-pressed="true">Pizzas</button>
+            <button type="button" data-tipo="esfiha" aria-pressed="false">Esfihas</button>
+          </div>
+          <div class="alternador" role="group" aria-label="Salgada ou doce">
+            <button type="button" data-gosto="salgada" aria-pressed="true">Salgadas</button>
+            <button type="button" data-gosto="doce" aria-pressed="false">Doces</button>
+          </div>
+        </div>
+        <label class="busca">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
+          <input type="search" id="busca" placeholder="Buscar sabor ou ingrediente" aria-label="Buscar sabor ou ingrediente" autocomplete="off" enterkeyhint="search">
+        </label>
+        <p class="aviso-metade" id="avisoMetade" hidden></p>
+        <div class="lista" id="lista"></div>
+      </div>
+
+      <div class="cena">
+        <div class="vaga vaga-cena" id="vagaCena" tabindex="0" role="img"></div>
+        <svg class="guias" id="guias" aria-hidden="true"></svg>
+        <div class="etiquetas" id="etiquetas" aria-hidden="true"></div>
+        <p class="entrando" id="entrando" aria-hidden="true"></p>
+        <p class="carregando" id="carregando" role="status">Aquecendo o forno</p>
+        <div class="ferramentas" id="ferramentas" role="toolbar" aria-label="Controles do 3D">
+          <button type="button" id="btMontar"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg><span>Montar de novo</span></button>
+          <button type="button" id="btFatia" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20L5 6.500c4.500-2.500 9.500-2.500 14 0zM9.500 10.500h.01M13.500 12h.01"/></svg><span>Puxar fatia</span></button>
+          <button type="button" id="btCamadas" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 4-8 4-8-4zM4 12l8 4 8-4M4 17l8 4 8-4"/></svg><span>Separar camadas</span></button>
+          <button type="button" id="btMeio" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17M12 8h4M12 12h5M12 16h4"/></svg><span>Meio a meio</span></button>
+        </div>
+        <div class="zoom" role="group" aria-label="Aproximar ou afastar">
+          <button type="button" class="redondo" id="btMais" aria-label="Aproximar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" class="redondo" id="btMenos" aria-label="Afastar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        </div>
+      </div>
+
+      <div class="ficha" id="ficha"></div>
+    </section>
+
+    <section class="loja" id="loja">
+      <div class="loja-marca">
+        <img src="%BASE_URL%logo.webp" alt="Logo da Tradicional Pizzaria" width="480" height="480" loading="lazy">
+      </div>
+      <div class="loja-texto">
+        <h2>Aberta todo dia, das 18h às 23h</h2>
+        <p class="status" id="status"></p>
+        <p class="modos">Entrega, retirada no balcão ou mesa no salão.</p>
+        <address>
+          <a id="lkMapa" target="_blank" rel="noopener"><span>Endereço</span><b id="endereco"></b></a>
+          <a id="lkZap" target="_blank" rel="noopener"><span>WhatsApp</span><b id="telefone"></b></a>
+          <a id="lkInsta" target="_blank" rel="noopener"><span>Instagram</span><b id="arroba"></b></a>
+        </address>
+        <a class="botao botao-pedir botao-grande" data-pedir>Pedir online</a>
+      </div>
+    </section>
+  </main>
+  <footer class="rodape">Os modelos 3D são ilustrativos e seguem a descrição do cardápio.</footer>
+  <div class="so-leitor" id="anuncio" aria-live="polite"></div>
+</body>
+</html>
