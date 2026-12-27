@@ -42,8 +42,8 @@ const base = {
 const EM_SRGB = new Set(['crosta', 'queijo', 'queijo_molho', 'molho', 'creme', 'mesclado', 'tostado', 'fatias']);
 
 export class Materiais {
-  constructor({ leve = false, anisotropia = 4, aoCarregar } = {}) {
-    this.leve = leve;
+  constructor({ leve = false, anisotropia = 4, raiz = import.meta.env?.BASE_URL ?? './', aoCarregar } = {}) {
+    this.leve = leve; this.raiz = raiz;
     this.anisotropia = anisotropia;
     this.texturas = new Map();
     this.gerente = new THREE.LoadingManager(aoCarregar);
@@ -55,7 +55,7 @@ export class Materiais {
   textura(nome) {
     let t = this.texturas.get(nome);
     if (!t) {
-      t = this.carregador.load(`${import.meta.env?.BASE_URL ?? './'}tex/${nome}.webp`);
+      t = this.carregador.load(`${this.raiz}tex/${nome}.webp`);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = this.anisotropia;
       if (EM_SRGB.has(nome)) t.colorSpace = THREE.SRGBColorSpace;

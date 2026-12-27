@@ -19,6 +19,15 @@ npm run dev
 2. No repositório, abra **Settings → Pages** e, em **Source**, escolha **GitHub Actions**.
 3. Pronto: cada envio para a `main` testa, monta e publica o site. O endereço aparece na aba **Actions**.
 
+## Modo TV
+
+Abra `/demo` no navegador do computador ou TV box ligado na TV. Ele apresenta todos os sabores em ordem sorteada, sem parar, e só repete depois que todos passaram (cerca de 70 minutos por volta).
+
+- **Tela cheia:** Enter ou clique. Para já abrir em tela cheia ao ligar o aparelho, use o Chrome em modo quiosque: `google-chrome --kiosk https://reapon66.github.io/tradpizza/demo/`
+- **Pular sabor:** seta para a direita.
+- **Aparelho fraco:** se engasgar, abra `/demo/?leve`.
+- **Cardápio novo:** ao fim de cada volta a página confere se o site foi publicado de novo e se atualiza sozinha.
+
 ## Onde mudar cada coisa
 
 | O quê | Onde |
@@ -27,6 +36,8 @@ npm run dev
 | Sabores, descrições e receitas | `src/data/cardapio.js` |
 | Nome dos ingredientes | `src/data/rotulos.js` |
 | Forma e cor de cada ingrediente em 3D | `src/three/ingredientes.js` |
+| Tempo de cada cena na TV | `src/demo/roteiro.js` |
+| Cenário da TV | `src/demo/cenario.js` |
 | Fotos dos sabores | `public/fotos/` (mesmo nome do `id` do sabor) |
 
 ### Acrescentar um sabor

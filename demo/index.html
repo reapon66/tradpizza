@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tradicional Pizzaria na TV</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0d0806">
+  <link rel="icon" href="/icone.png">
+  <script type="module" src="/src/demo/main.js"></script>
+</head>
+<body data-lado="direita" data-cena="espera">
+  <canvas id="palco" aria-hidden="true"></canvas>
+  <div class="veu" aria-hidden="true"></div>
+
+  <div class="quadro" id="quadro">
+    <img class="foto-grande" id="fotoGrande" alt="" hidden>
+    <svg class="guias" id="guias" aria-hidden="true"></svg>
+    <div class="etiquetas" id="etiquetas" aria-hidden="true"></div>
+    <figure class="foto" id="foto" hidden><img alt="" width="254" height="254"></figure>
+  </div>
+
+  <main class="texto" id="texto">
+    <header class="cabeca" id="cabeca">
+      <p class="tipo" id="tipo"></p>
+      <h1 class="nome" id="nome"></h1>
+      <p class="complemento" id="complemento"></p>
+    </header>
+    <p class="descricao" id="descricao"></p>
+    <ul class="lista" id="lista" aria-label="Ingredientes"></ul>
+  </main>
+
+  <img class="marca" src="/logo.webp" alt="Tradicional Pizzaria" width="480" height="471">
+  <div class="clarao" id="clarao" aria-hidden="true"></div>
+  <div class="espera" id="espera"><img src="/logo.webp" alt="" width="480" height="471"><p>Acendendo o forno</p></div>
+</body>
+</html>

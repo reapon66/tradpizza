@@ -28,7 +28,7 @@ function estudio() {
 }
 
 export class Palco {
-  constructor(canvas, { leve = false, reduzido = false } = {}) {
+  constructor(canvas, { leve = false, reduzido = false, raiz } = {}) {
     this.canvas = canvas; this.leve = leve; this.reduzido = reduzido;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     r.outputColorSpace = THREE.SRGBColorSpace;
@@ -36,7 +36,7 @@ export class Palco {
     r.toneMappingExposure = 1.0;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
-    this.dpr = Math.min(window.devicePixelRatio || 1, leve ? 1.5 : 2);
+    this.dpr = Math.min(window.devicePixelRatio || 1, leve ? 1.5 : 2); this.dprMinimo = 0.8;
     r.setPixelRatio(this.dpr);
 
     this.cena = new THREE.Scene();
@@ -57,7 +57,7 @@ export class Palco {
     this.brasa = new THREE.PointLight('#ff6a1c', 0, 7, 1.6); this.brasa.position.set(0, 1.15, 0.4);
     this.cena.add(chave, chave.target, frente, quente, this.brasa);
 
-    this.materiais = new Materiais({ leve, anisotropia: Math.min(8, r.capabilities.getMaxAnisotropy()) });
+    this.materiais = new Materiais({ leve, raiz, anisotropia: Math.min(8, r.capabilities.getMaxAnisotropy()) });
     this.anel = new Anel(this.materiais, leve);
     this.cena.add(this.anel.raiz);
     this.pivo = new THREE.Group(); this.cena.add(this.pivo);
@@ -190,8 +190,8 @@ export class Palco {
   #medir(dt) {
     if (dt > 0.2) return;
     this.lento = lerp(this.lento || 0.016, dt, 0.04);
-    if (++this.quadros > 70 && this.lento > 0.029 && this.dpr > 0.8) {
-      this.dpr = Math.max(0.8, this.dpr * 0.82); this.quadros = 0;
+    if (++this.quadros > 70 && this.lento > 0.029 && this.dpr > this.dprMinimo) {
+      this.dpr = Math.max(this.dprMinimo, this.dpr * 0.82); this.quadros = 0;
       this.renderer.setPixelRatio(this.dpr); this.redimensionar();
       if (this.dpr < 1.1) this.sombraAlternada = true;
     }
@@ -232,20 +232,32 @@ export class Palco {
       if (s.t >= 1 || this.reduzido) { s.modelo.liberar(); this.saindo = null; }
       else { const e = s.t * s.t; s.modelo.raiz.scale.setScalar(1 - 0.9 * e); s.modelo.raiz.position.y = 0.5 * e; s.modelo.raiz.rotation.y += dt * 9 * e; }
     }
-    // giro
-    const parado = this.reduzido || this.modo === 'fatia' || this.tempo - (this.tocou ?? -9) < 2.2;
-    const cruzeiro = parado ? 0 : lerp(this.modo === 'camadas' ? 0.16 : 0.13, 0.2, this.abertura);
-    if (this.arrastando) this.vGiro *= Math.exp(-14 * dt);
-    else { this.vGiro = suavizar(this.vGiro, cruzeiro, 2.6, dt); this.giro += this.vGiro * dt; }
-    if (this.modo === 'fatia' && this.giroAlvo != null && !this.arrastando) this.giro = suavizar(this.giro, this.giroAlvo, 5, dt);
+    this.girar(dt);
     this.pivo.rotation.set(0.1 * this.abertura, 0, -0.17 * this.abertura);
     this.pivo.scale.setScalar(this.escala);
     if (m) m.raiz.rotation.y = this.giro;
 
     this.anel.atualizar(this.tempo * (this.reduzido ? 0 : 1), passo(0.05, 0.9, this.abertura));
     this.#moverFagulhas(m?.calor ?? 0);
+    this.enquadrar(dt);
+    this.estrelas.rotation.y = this.tempo * 0.004;
 
-    // câmera: encaixa o modelo no retângulo da página
+    if (this.sombraAlternada) { this.renderer.shadowMap.autoUpdate = false; if (this.quadros & 1) this.renderer.shadowMap.needsUpdate = true; }
+    this.desenhar();
+    this.#avisar('depois');
+  }
+
+  girar(dt) {
+    const parado = this.reduzido || this.modo === 'fatia' || this.tempo - (this.tocou ?? -9) < 2.2;
+    const cruzeiro = parado ? 0 : lerp(this.modo === 'camadas' ? 0.16 : 0.13, 0.2, this.abertura);
+    if (this.arrastando) this.vGiro *= Math.exp(-14 * dt);
+    else { this.vGiro = suavizar(this.vGiro, cruzeiro, 2.6, dt); this.giro += this.vGiro * dt; }
+    if (this.modo === 'fatia' && this.giroAlvo != null && !this.arrastando) this.giro = suavizar(this.giro, this.giroAlvo, 5, dt);
+  }
+
+  /** Câmera: encaixa o modelo no retângulo da página. */
+  enquadrar(dt) {
+    const m = this.modelo;
     this.zoom = suavizar(this.zoom, this.zoomAlvo, 9, dt);
     const alvoInc = this.modo === 'camadas' ? 0.42 : this.modo === 'fatia' ? Math.min(this.livre.inclina, 0.74) : this.livre.inclina;
     this.inclina = suavizar(this.inclina, lerp(alvoInc, 0.62, this.abertura), 5, dt);
@@ -262,12 +274,9 @@ export class Palco {
     this.camera.lookAt(0, cy, this.avanco);
     this.camera.setViewOffset(this.W, this.H, this.W / 2 - (x + w / 2), this.H / 2 - (y + h / 2), this.W, this.H);
     this.camera.updateMatrixWorld();
-    this.estrelas.rotation.y = this.tempo * 0.004;
-
-    if (this.sombraAlternada) { this.renderer.shadowMap.autoUpdate = false; if (this.quadros & 1) this.renderer.shadowMap.needsUpdate = true; }
-    this.renderer.render(this.cena, this.camera);
-    this.#avisar('depois');
   }
+
+  desenhar() { this.renderer.render(this.cena, this.camera); }
 
   #moverFagulhas(calor) {
     this.fagulhas.visible = calor > 0.01;
